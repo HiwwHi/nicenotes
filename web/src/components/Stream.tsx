@@ -12,7 +12,7 @@ import { PeekCard } from './PeekCard';
 import { ReviewCard } from './ReviewCard';
 
 /** 浏览顺序：按时间，还是打散 */
-type Order = 'time' | 'random';
+type Order = 'time' | 'random' | 'due';
 const ORDER_KEY = 'nicenotes.order';
 
 interface Props {
@@ -59,7 +59,10 @@ export function Stream({
    */
   const [order, setOrder] = useState<Order>(() => {
     try {
-      return localStorage.getItem(ORDER_KEY) === 'random' ? 'random' : 'time';
+      const saved = localStorage.getItem(ORDER_KEY);
+      if (saved === 'random') return 'random';
+      if (saved === 'due') return 'due';
+      return 'time';
     } catch {
       return 'time';
     }
@@ -201,12 +204,14 @@ export function Stream({
   const streamed = useMemo(() => {
     const rest = alive.filter((note) => note.id !== heroId);
     if (order === 'random') return shuffle(rest, seed);
+    // 按到期排：最该复习的排最上面，翻列表和看卡片是同一个方向
+    if (order === 'due') return rest.sort((a, b) => a.memory.due - b.memory.due);
     return rest.sort((a, b) => b.createdAt - a.createdAt);
   }, [alive, heroId, order, seed]);
 
   const groups = useMemo(() => {
-    // 随机模式不按天分组：打散的意思就是不按时间走
-    if (order === 'random') return [];
+    // 随机和按到期都不按天分组：分组的依据是日期，这两种顺序本来就不按日期走
+    if (order !== 'time') return [];
 
     const buckets = new Map<string, { label: string; notes: StoredNote[] }>();
     for (const note of streamed) {
@@ -652,6 +657,14 @@ export function Stream({
                 </button>
                 <button
                   type="button"
+                  className={order === 'due' ? 'is-active' : ''}
+                  onClick={() => changeOrder('due')}
+                  title="按该复习的时间排，最该看的在最上面"
+                >
+                  按到期
+                </button>
+                <button
+                  type="button"
                   className={order === 'random' ? 'is-active' : ''}
                   onClick={() => changeOrder('random')}
                   title="打散了看，再点一下换一批"
@@ -670,9 +683,7 @@ export function Stream({
             </div>
           </div>
 
-          {order === 'random' ? (
-            <ul className="timeline is-flat">{streamed.map(renderNote)}</ul>
-          ) : (
+          {order === 'time' ? (
             <ul className="timeline">
               {groups.map((group) => (
                 <li key={group.label} className="day">
@@ -681,6 +692,9 @@ export function Stream({
                 </li>
               ))}
             </ul>
+          ) : (
+            // 随机和按到期都不按天分组，平铺
+            <ul className="timeline is-flat">{streamed.map(renderNote)}</ul>
           )}
         </>
       )}
