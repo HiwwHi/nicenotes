@@ -692,6 +692,27 @@ export async function restoreDeletedNotes(): Promise<number> {
   return changed.length;
 }
 
+/**
+ * 把排期放回起点：所有没归档的笔记都变回「刚记下」。
+ *
+ * 用了一段时间之后可能想重新过一遍 —— 比如之前评分一直闭着眼按「记得」，
+ * 排期全乱了。这不是清空数据，笔记内容一条不动，只是把复习进度归零。
+ */
+export async function resetSchedule(): Promise<number> {
+  const now = Date.now();
+  const targets = state.notes.filter((note) => !note.deletedAt && !note.archivedAt);
+  if (targets.length === 0) return 0;
+
+  for (const note of targets) {
+    await store({ ...note, memory: freshMemory(now), reviewCount: 0, updatedAt: now });
+  }
+
+  advance();
+  toast(`把 ${targets.length} 条的排期放回了起点`);
+  scheduleSync();
+  return targets.length;
+}
+
 export async function unarchiveNotes(ids: string[]): Promise<void> {
   const changed = await patchNotes(ids, { archivedAt: null });
   if (changed.length === 0) return;

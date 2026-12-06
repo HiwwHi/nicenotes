@@ -17,6 +17,7 @@ import {
   syncNow,
   toast,
   useApp,
+  resetSchedule,
   wipeLocal,
 } from '../store';
 
@@ -41,6 +42,7 @@ export function Settings({ theme, onTheme }: Props) {
   const [usage, setUsage] = useState<string | null>(null);
   // 清空要连点两次：第一次只是把按钮变成确认态，6 秒内不再点就复原
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   // 改密码的表单默认收着，不占地方
   const [pwOpen, setPwOpen] = useState(false);
   const [pwCurrent, setPwCurrent] = useState('');
@@ -498,6 +500,22 @@ export function Settings({ theme, onTheme }: Props) {
           得先登出再清。
         </p>
         <div className="panel-actions">
+          <button
+            type="button"
+            className={`btn btn-ghost ${confirmReset ? 'btn-wipe-confirm' : ''}`}
+            onClick={() => {
+              if (!confirmReset) {
+                setConfirmReset(true);
+                window.setTimeout(() => setConfirmReset(false), 6000);
+                return;
+              }
+              setConfirmReset(false);
+              void resetSchedule();
+            }}
+          >
+            {confirmReset ? '再点一次，确认重置' : '把排期放回起点'}
+          </button>
+
           <button
             type="button"
             className={`btn btn-ghost ${confirmWipe ? 'btn-wipe-confirm' : ''}`}
