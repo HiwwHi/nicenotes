@@ -100,7 +100,8 @@ export function NoteItem({
         )}
 
         <span className="item-text">
-          <span className="item-title">
+          {/* 标题在列表里会被截断，悬停看全 —— 但空标题别把 "(空)" 当提示词 */}
+          <span className="item-title" title={heading || undefined}>
             <Marked text={heading || '(空)'} marks={marks} />
           </span>
 
