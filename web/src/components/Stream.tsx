@@ -269,13 +269,17 @@ export function Stream({
       if (!wanted) return;
 
       const heading = (note: StoredNote) => plainText(splitBody(note.body).title);
-      const target =
-        alive.find((note) => heading(note) === wanted) ??
-        alive.find((note) => heading(note).includes(wanted));
+      const exact = alive.filter((note) => heading(note) === wanted);
+      const target = exact[0] ?? alive.find((note) => heading(note).includes(wanted));
 
       if (!target) {
         toast(`没有找到「${wanted}」`, 'warn');
         return;
+      }
+
+      // 同名的话只能跳到其中一条，得说一声 —— 不然用户会以为跳错了
+      if (exact.length > 1) {
+        toast(`有 ${exact.length} 条笔记都叫「${wanted}」，先跳到了其中一条`, 'warn');
       }
 
       // 第一屏那张卡片不在流里，滚回顶部就是它
