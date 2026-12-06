@@ -555,7 +555,31 @@ export async function editNote(id: string, body: string): Promise<boolean> {
 
   const tooLong = text.length > MAX_BODY;
   await store({ ...note, body: clipBody(text), updatedAt: Date.now() });
-  toast(tooLong ? '改完还是超过 2 万字符，只存了前面那段' : '改好了', tooLong ? 'warn' : 'ok');
+
+  /*
+   * 改了标题的话，别处用 [[旧标题]] 写的内链就全断了 —— 而且断得很安静：
+   * 点过去只会得到「没有找到」。这里数一下有多少条还在用旧标题，说一声。
+   *
+   * 只提示，不自动改别人的正文：那等于替用户改了他没让改的东西。
+   */
+  const oldTitle = plainText(splitBody(note.body).title).trim();
+  const newTitle = plainText(splitBody(text).title).trim();
+  let brokenLinks = 0;
+  if (oldTitle && newTitle && oldTitle !== newTitle) {
+    const link = `[[${oldTitle}]]`;
+    brokenLinks = state.notes.filter(
+      (item) => item.id !== id && !item.deletedAt && item.body.includes(link),
+    ).length;
+  }
+
+  if (tooLong) {
+    toast('改完还是超过 2 万字符，只存了前面那段', 'warn');
+  } else if (brokenLinks > 0) {
+    toast(`改好了。有 ${brokenLinks} 条笔记还在用旧标题「${oldTitle}」引用它`, 'warn');
+  } else {
+    toast('改好了', 'ok');
+  }
+
   scheduleSync();
   return true;
 }
