@@ -4,7 +4,7 @@ import { downloadText } from '../lib/download';
 import { plainText } from '../lib/rich';
 import { relatedNotes, searchNotes } from '../lib/search';
 import { shuffle } from '../lib/shuffle';
-import { buildMarkdown, archiveNote, archiveNotes, removeNotes, toast, unarchiveNotes } from '../store';
+import { archiveNote, archiveNotes, buildMarkdown, postponeNotes, removeNotes, toast, unarchiveNotes } from '../store';
 import type { Grade, StoredNote } from '../types';
 import { SearchIcon } from './Icons';
 import { NoteItem } from './NoteItem';
@@ -444,6 +444,12 @@ export function Stream({
     exitSelect();
   }
 
+  /** 一段时间没空看的话，把选中的往后推一周 */
+  async function bulkPostpone() {
+    await postponeNotes([...selected], 7);
+    exitSelect();
+  }
+
   /** 归档错了要能成批救回来，一条条点「恢复复习」太慢 */
   async function bulkRestore() {
     await unarchiveNotes([...selected]);
@@ -501,6 +507,14 @@ export function Stream({
             onClick={bulkExport}
           >
             导出
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={selected.size === 0}
+            onClick={() => void bulkPostpone()}
+          >
+            推迟一周
           </button>
           <button
             type="button"

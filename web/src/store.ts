@@ -713,6 +713,38 @@ export async function resetSchedule(): Promise<number> {
   return targets.length;
 }
 
+/**
+ * 把选中的一批往后推几天。
+ *
+ * 出差、赶版本的时候，一批笔记天天冒出来但没空看 —— 与其一条条跳过
+ * （跳过只管本次会话），不如直接往后挪一周。
+ *
+ * 已经过期的按「现在」算起：due 停在三个月前的，加七天还是过去。
+ */
+export async function postponeNotes(ids: string[], days: number): Promise<number> {
+  const wanted = new Set(ids);
+  const now = Date.now();
+  const changed: StoredNote[] = [];
+
+  for (const note of state.notes) {
+    if (!wanted.has(note.id) || note.deletedAt) continue;
+    const base = Math.max(note.memory.due, now);
+    changed.push({
+      ...note,
+      memory: { ...note.memory, due: base + days * DAY },
+      updatedAt: now,
+    });
+  }
+
+  for (const note of changed) await store(note);
+  if (changed.length === 0) return 0;
+
+  if (state.currentId && wanted.has(state.currentId)) advance();
+  toast(`往后推了 ${changed.length} 条`);
+  scheduleSync();
+  return changed.length;
+}
+
 export async function unarchiveNotes(ids: string[]): Promise<void> {
   const changed = await patchNotes(ids, { archivedAt: null });
   if (changed.length === 0) return;

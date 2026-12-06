@@ -2425,6 +2425,18 @@ mark.hit {
     padding: 4px 8px;
     font-size: 12px;
   }
+
+  /* 按钮再多下去就装不下了，允许这一段横向滑，不挤成两层 */
+  .bulk-actions {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .bulk-actions::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* 提示条上的关闭按钮：本来只能等它自己消失 */
