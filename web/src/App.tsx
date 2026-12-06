@@ -144,6 +144,18 @@ export default function App() {
     });
   }, []);
 
+  /**
+   * 清空搜索。
+   *
+   * query 是输入框里的字，searchTerm 才是驱动列表的那一份 —— 两个都清。
+   * 只清 query 会出现「输入框空了、列表还停在搜索结果上」，点了清除按钮
+   * 或者顺着内链跳出去的时候特别明显。
+   */
+  const clearSearch = useCallback(() => {
+    setQuery('');
+    setSearchTerm('');
+  }, []);
+
   const focusSearch = useCallback(() => {
     setView('stream');
     requestAnimationFrame(() => searchRef.current?.focus());
@@ -202,9 +214,8 @@ export default function App() {
           setHistoryOpen(false);
           return;
         }
-        if (query) {
-          setQuery('');
-          setSearchTerm('');
+        if (query || searchTerm) {
+          clearSearch();
           searchRef.current?.blur();
           return;
         }
@@ -266,7 +277,7 @@ export default function App() {
           className="brand"
           onClick={() => {
             setView('stream');
-            setQuery('');
+            clearSearch();
           }}
           title="回到最先的那条"
         >
@@ -343,7 +354,7 @@ export default function App() {
                   className="searchbar-clear"
                   aria-label="清除搜索"
                   onClick={() => {
-                    setQuery('');
+                    clearSearch();
                     searchRef.current?.focus();
                   }}
                 >
@@ -464,7 +475,7 @@ export default function App() {
             onSkip={skip}
             onEdit={(note) => openEdit(note.id, note.body)}
             onDelete={(id) => void removeNote(id)}
-            onClearQuery={() => setQuery('')}
+            onClearQuery={clearSearch}
           />
         ) : (
           <Settings theme={theme} onTheme={setTheme} />
@@ -481,7 +492,7 @@ export default function App() {
             if (composer.mode === 'create') {
               const ok = await addNote(text);
               if (ok) {
-                setQuery('');
+                clearSearch();
                 setView('stream');
                 // 新笔记排在最上面。滚回去让它自己露个脸，
                 // 不然你刚写完却看不到，会怀疑到底存没存下
