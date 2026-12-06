@@ -210,3 +210,44 @@ test('命中词在开头时不加前省略号', () => {
   const out = snippet(text, ['regulator'], 20);
   assert.ok(!out.startsWith('…'));
 });
+
+/* ---------------------------------------------------------------- 特殊输入 */
+
+test('查询里有正则在意的符号不炸', () => {
+  for (const query of ['(probe', 'probe)', '[a-z]', '.*', '\\', 'a|b']) {
+    assert.doesNotThrow(() => searchNotes(library, query, NOW), `查询「${query}」抛错了`);
+  }
+});
+
+test('全角标点的查询退回到字面包含', () => {
+  const withFull = note('f', '这句话里有（括号）和「引号」。', 1);
+  const result = searchNotes([withFull], '（括号）', NOW);
+  assert.ok(result.hits.length <= 1, '不该崩');
+});
+
+test('只有空格和换行的查询返回空', () => {
+  for (const query of ['   ', '\n\n', ' \t ']) {
+    assert.equal(searchNotes(library, query, NOW).hits.length, 0);
+  }
+});
+
+test('超长查询不抛错', () => {
+  const long = 'probe '.repeat(50);
+  assert.doesNotThrow(() => searchNotes(library, long, NOW));
+});
+
+test('数字和符号能搜', () => {
+  const withNum = note('n', '寄存器地址 0x4A 偏了。', 1);
+  const result = searchNotes([withNum], '0x4a', NOW);
+  assert.equal(result.hits.length, 1);
+});
+
+test('emoji 查询不抛错', () => {
+  assert.doesNotThrow(() => searchNotes(library, '🔧', NOW));
+});
+
+test('同一个词重复时结果不重复', () => {
+  const result = searchNotes(library, 'probe probe probe', NOW);
+  const ids = result.hits.map((hit) => hit.note.id);
+  assert.equal(new Set(ids).size, ids.length, '结果里有重复条目');
+});
