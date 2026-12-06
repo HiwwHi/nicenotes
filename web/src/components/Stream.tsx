@@ -204,8 +204,17 @@ export function Stream({
   const streamed = useMemo(() => {
     const rest = alive.filter((note) => note.id !== heroId);
     if (order === 'random') return shuffle(rest, seed);
-    // 按到期排：最该复习的排最上面，翻列表和看卡片是同一个方向
-    if (order === 'due') return rest.sort((a, b) => a.memory.due - b.memory.due);
+    /*
+     * 按到期排：最该复习的排最上面，翻列表和看卡片是同一个方向。
+     *
+     * 归档的不进来 —— 这个顺序是复习视角，把「已经不再复习」的混在待办里
+     * 只会碍事（而且它们的 due 通常更早，正好排在最前面）。
+     */
+    if (order === 'due') {
+      return rest
+        .filter((note) => !note.archivedAt)
+        .sort((a, b) => a.memory.due - b.memory.due);
+    }
     return rest.sort((a, b) => b.createdAt - a.createdAt);
   }, [alive, heroId, order, seed]);
 
@@ -645,9 +654,11 @@ export function Stream({
         <>
           <div className="stream-bar stream-bar-quiet">
             <span className="stream-title">
-              全部笔记
+              {order === 'due' ? '待复习' : '全部笔记'}
               <span className="dot-sep" />
-              {alive.length} 条
+              {order === 'due'
+                ? `${alive.filter((note) => !note.archivedAt).length} 条`
+                : `${alive.length} 条`}
             </span>
 
             <div className="stream-tools">
