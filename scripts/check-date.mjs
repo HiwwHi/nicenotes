@@ -197,3 +197,39 @@ test('todayStamp 是 yyyy-mm-dd 且等于今天的 dayKey', () => {
   assert.match(stamp, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(stamp, dayKey(Date.now()));
 });
+
+/* ---------------------------------------------------------------- 闰年与月末 */
+
+test('闰年的 2 月 29 日存在且 dayKey 正确', () => {
+  assert.equal(dayKey(at(2024, 2, 29, 12)), '2024-02-29');
+});
+
+test('平年的 2 月没有 29 日（3 月 1 日不会错位）', () => {
+  assert.equal(dayKey(at(2025, 3, 1, 0)), '2025-03-01');
+  assert.equal(dayKey(addDays(at(2025, 2, 28, 12), 1)), '2025-03-01');
+});
+
+test('闰年 2 月 28 日加一天是 29 日', () => {
+  assert.equal(dayKey(addDays(at(2024, 2, 28, 12), 1)), '2024-02-29');
+});
+
+test('31 号的月末加一天进下个月 1 号', () => {
+  assert.equal(dayKey(addDays(at(2026, 1, 31, 12), 1)), '2026-02-01');
+  assert.equal(dayKey(addDays(at(2026, 3, 31, 12), 1)), '2026-04-01');
+});
+
+test('12 月 31 日加一天进下一年', () => {
+  assert.equal(dayKey(addDays(at(2026, 12, 31, 23), 1)), '2027-01-01');
+});
+
+test('1 月 1 日减一天回到上一年最后一天', () => {
+  assert.equal(dayKey(addDays(at(2026, 1, 1, 0), -1)), '2025-12-31');
+});
+
+test('2 月 1 日减一天回到 1 月 31 日', () => {
+  assert.equal(dayKey(addDays(at(2026, 2, 1, 0), -1)), '2026-01-31');
+});
+
+test('startOfDay 在月末那天不会跑到下个月', () => {
+  assert.equal(dayKey(startOfDay(at(2026, 1, 31, 23, 59))), '2026-01-31');
+});
