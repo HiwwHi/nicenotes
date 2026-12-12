@@ -1,6 +1,7 @@
 import type { HistoryVersion, SyncPayload, SyncResult } from '../types';
 
-const RAW_BASE = import.meta.env.VITE_API_BASE as string | undefined;
+// 可选链是为了能在 node 里直接跑单测（那里没有 import.meta.env）
+const RAW_BASE = import.meta.env?.VITE_API_BASE as string | undefined;
 const BASE = RAW_BASE === undefined ? '/api' : RAW_BASE;
 
 /** 纯静态部署时把 VITE_API_BASE 设成空串，同步功能会自动隐藏 */
