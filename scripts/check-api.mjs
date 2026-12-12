@@ -142,3 +142,50 @@ test('响应不是 JSON 时按失败处理', async () => {
 test('hasBackend 在默认配置下是 true', () => {
   assert.equal(hasBackend, true);
 });
+
+/* ---------------------------------------------------------------- 路径与动词 */
+
+test('每个端点的路径和动词都对', async () => {
+  const okBody = { ok: true, token: 't', user: { id: 'u', email: 'a@b.c' }, versions: [] };
+  installFetch(() => ok(okBody));
+
+  await api.register('a@b.c', 'password123');
+  assert.equal(lastRequest.url, '/api/auth/register');
+  assert.equal(lastRequest.init.method, 'POST');
+
+  await api.login('a@b.c', 'password123');
+  assert.equal(lastRequest.url, '/api/auth/login');
+  assert.equal(lastRequest.init.method, 'POST');
+
+  await api.me('tok');
+  assert.equal(lastRequest.url, '/api/auth/me');
+  assert.equal(lastRequest.init.method, undefined, 'me 是 GET，不该带 method');
+
+  await api.logout('tok');
+  assert.equal(lastRequest.url, '/api/auth/logout');
+  assert.equal(lastRequest.init.method, 'POST');
+
+  await api.changePassword('tok', 'old-pass-123', 'new-pass-123');
+  assert.equal(lastRequest.url, '/api/auth/password');
+  assert.equal(lastRequest.init.method, 'POST');
+});
+
+test('history 的路径里带 noteId', async () => {
+  installFetch(() => ok({ versions: [] }));
+  await api.history('tok', 'note-abc');
+  assert.equal(lastRequest.url, '/api/notes/note-abc/history');
+});
+
+test('登录和注册的 body 只有 email 和 password', async () => {
+  installFetch(() => ok({ ok: true, token: 't', user: { id: 'u', email: 'a@b.c' } }));
+  await api.login('a@b.c', 'secret123');
+  const body = JSON.parse(lastRequest.init.body);
+  assert.deepEqual(Object.keys(body).sort(), ['email', 'password']);
+});
+
+test('改密码的 body 用 currentPassword / newPassword', async () => {
+  installFetch(() => ok({ ok: true, revoked: 2 }));
+  await api.changePassword('tok', 'old', 'new');
+  const body = JSON.parse(lastRequest.init.body);
+  assert.deepEqual(body, { currentPassword: 'old', newPassword: 'new' });
+});
