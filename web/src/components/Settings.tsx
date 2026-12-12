@@ -438,6 +438,12 @@ export function Settings({ theme, onTheme }: Props) {
             <kbd>Enter</kbd> 搜索结果里看第一条
           </li>
           <li>
+            <kbd>↑</kbd> <kbd>↓</kbd> 在搜索历史里上下选，<kbd>Enter</kbd> 填进去
+          </li>
+          <li>
+            <kbd>Shift</kbd> + 点击 多选时连选一段
+          </li>
+          <li>
             <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 在编辑框里保存
           </li>
           <li>
