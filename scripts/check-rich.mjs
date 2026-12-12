@@ -196,3 +196,54 @@ test('网址在导出里变成可点的 a 标签', () => {
     '<p>见 <a href="https://example.com" target="_blank" rel="noreferrer noopener">https://example.com</a></p>',
   );
 });
+
+/* ---------------------------------------------------------------- 表格 */
+
+test('简单表格切出表头和行', () => {
+  const segments = parseRich('| a | b |\n|---|---|\n| 1 | 2 |');
+  const table = segments.find((seg) => seg.kind === 'table');
+  assert.ok(table, '没认出表格');
+  assert.deepEqual(table.header, ['a', 'b']);
+  assert.deepEqual(table.rows, [['1', '2']]);
+});
+
+test('多行表格', () => {
+  const segments = parseRich('| a |\n|---|\n| 1 |\n| 2 |\n| 3 |');
+  const table = segments.find((seg) => seg.kind === 'table');
+  assert.equal(table.rows.length, 3);
+});
+
+test('带对齐标记的分隔行也认', () => {
+  const segments = parseRich('| 左 | 中 | 右 |\n|:--|:--:|--:|\n| 1 | 2 | 3 |');
+  const table = segments.find((seg) => seg.kind === 'table');
+  assert.ok(table, '带对齐的分隔行没认出来');
+});
+
+test('没有分隔行的竖线文本不算表格', () => {
+  const segments = parseRich('| 只是 | 一些竖线 |\n不是表格');
+  assert.ok(!segments.some((seg) => seg.kind === 'table'));
+});
+
+test('代码块里的表格不当表格', () => {
+  const segments = parseRich('```\n| a | b |\n|---|---|\n| 1 | 2 |\n```');
+  assert.ok(!segments.some((seg) => seg.kind === 'table'), '代码块里的被当成表格了');
+});
+
+test('表格渲染成真 table 元素', () => {
+  const html = bodyToHtml('| a | b |\n|---|---|\n| 1 | 2 |');
+  assert.ok(html.includes('<table'), '没有 table 元素');
+  assert.ok(html.includes('<th'), '没有 th');
+  assert.ok(html.includes('<td'), '没有 td');
+  assert.ok(!html.includes('<table |'), '不该把竖线留在标签里');
+});
+
+test('表格里转义尖括号', () => {
+  const html = bodyToHtml('| a |\n|---|\n| <script> |');
+  assert.ok(!html.includes('<script>'), 'HTML 没转义');
+  assert.ok(html.includes('&lt;script&gt;'));
+});
+
+test('表格单元格里的行内代码也处理', () => {
+  const html = bodyToHtml('| cmd |\n|---|\n| `ls` |');
+  assert.ok(html.includes('<code'), '单元格里的行内代码没处理');
+});
