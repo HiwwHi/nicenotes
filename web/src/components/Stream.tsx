@@ -592,6 +592,7 @@ export function Stream({
               <button
                 type="button"
                 className="stream-select"
+                aria-pressed={selectMode}
                 onClick={() => (selectMode ? exitSelect() : setSelectMode(true))}
               >
                 {selectMode ? '取消' : '选择'}
@@ -695,6 +696,7 @@ export function Stream({
                 <button
                   type="button"
                   className={order === 'time' ? 'is-active' : ''}
+                  aria-pressed={order === 'time'}
                   onClick={() => changeOrder('time')}
                   title="按写作时间，像一份不断往下追加的文件"
                 >
@@ -703,6 +705,7 @@ export function Stream({
                 <button
                   type="button"
                   className={order === 'due' ? 'is-active' : ''}
+                  aria-pressed={order === 'due'}
                   onClick={() => changeOrder('due')}
                   title="按该复习的时间排，最该看的在最上面"
                 >
@@ -711,6 +714,7 @@ export function Stream({
                 <button
                   type="button"
                   className={order === 'random' ? 'is-active' : ''}
+                  aria-pressed={order === 'random'}
                   onClick={() => changeOrder('random')}
                   title="打散了看，再点一下换一批"
                 >
@@ -721,6 +725,7 @@ export function Stream({
               <button
                 type="button"
                 className="stream-select"
+                aria-pressed={selectMode}
                 onClick={() => (selectMode ? exitSelect() : setSelectMode(true))}
               >
                 {selectMode ? '取消' : '选择'}
