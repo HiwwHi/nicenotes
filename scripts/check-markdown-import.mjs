@@ -149,3 +149,46 @@ test('contentHash 是短字符串', () => {
   const hash = contentHash('随便一段比较长的内容'.repeat(20));
   assert.ok(hash.length <= 16, `实际长度 ${hash.length}`);
 });
+
+/* ---------------------------------------------------------------- 文件带来的小坑 */
+
+test('BOM 开头的标题也能认（Windows 记事本存的 UTF-8）', () => {
+  const notes = parseMarkdownFile('x.md', '\uFEFF## 带 BOM 的标题\n正文');
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].title, '带 BOM 的标题');
+});
+
+test('只有分隔线不算内容', () => {
+  const notes = parseMarkdownFile('x.md', '---\n\n---');
+  // 没有标题行，整段当成一条，标题取文件名
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].title, 'x');
+});
+
+test('四级标题也当标题行', () => {
+  const notes = parseMarkdownFile('x.md', '#### 四级\n正文');
+  assert.equal(notes[0].title, '四级');
+});
+
+test('井号后面没有空格的不算标题', () => {
+  // #tag 这种写法不该被当成标题
+  const notes = parseMarkdownFile('x.md', '#没有空格\n正文');
+  assert.equal(notes[0].title, 'x');
+});
+
+test('列表和引用原样保留在正文里', () => {
+  const notes = parseMarkdownFile('x.md', '## 清单\n- 甲\n- 乙\n> 引用一句');
+  assert.ok(notes[0].body.includes('- 甲'));
+  assert.ok(notes[0].body.includes('> 引用一句'));
+});
+
+test('全角空格开头的标题也能去掉空白', () => {
+  const notes = parseMarkdownFile('x.md', '## \u3000全角空格\n正文');
+  assert.equal(notes[0].title, '全角空格');
+});
+
+test('超长单行不会崩', () => {
+  const notes = parseMarkdownFile('x.md', '## ' + '很长的标题'.repeat(1000));
+  assert.equal(notes.length, 1);
+  assert.ok(notes[0].title.length > 1000);
+});
