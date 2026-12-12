@@ -51,6 +51,8 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   /** 键盘在历史里走到第几条，-1 表示还没进去 */
   const [historyIndex, setHistoryIndex] = useState(-1);
+  /** 清空搜索历史要点两次 —— 那几个词是攒下来的 */
+  const [confirmClear, setConfirmClear] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
   // 停手一秒半才记进历史：打到一半的词不该出现在「最近搜过」里
@@ -372,12 +374,18 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
+                      if (!confirmClear) {
+                        setConfirmClear(true);
+                        window.setTimeout(() => setConfirmClear(false), 3000);
+                        return;
+                      }
                       clearSearches();
                       setSearches([]);
                       setHistoryOpen(false);
+                      setConfirmClear(false);
                     }}
                   >
-                    清空
+                    {confirmClear ? '再点一次' : '清空'}
                   </button>
                 </div>
                 <ul>
