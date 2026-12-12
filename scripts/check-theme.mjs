@@ -132,3 +132,31 @@ test('applyTheme 在 localStorage 写不进去时不抛错', () => {
   assert.doesNotThrow(() => applyTheme('dark'));
   assert.equal(attributes.get('data-theme'), 'dark');
 });
+
+/* ---------------------------------------------------------------- theme-color */
+
+test('applyTheme 顺手改 meta[name=theme-color]', () => {
+  const attrs = new Map();
+  globalThis.localStorage = fakeStorage();
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+  const meta = { content: '', setAttribute: (k, v) => { meta.content = v; } };
+  globalThis.document = {
+    documentElement: { setAttribute: (n, v) => attrs.set(n, v) },
+    querySelector: (sel) => (sel.includes('theme-color') ? meta : null),
+  };
+
+  applyTheme('dark');
+  assert.equal(meta.content, '#14130F');
+  applyTheme('light');
+  assert.equal(meta.content, '#F7F4EE');
+});
+
+test('meta 不存在时不抛错', () => {
+  globalThis.localStorage = fakeStorage();
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+  globalThis.document = {
+    documentElement: { setAttribute: () => {} },
+    querySelector: () => null,
+  };
+  assert.doesNotThrow(() => applyTheme('dark'));
+});
