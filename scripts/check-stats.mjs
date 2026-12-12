@@ -174,3 +174,23 @@ test('最长连续：跨月跨年也算连续', () => {
   const jan1 = '2026-01-01';
   assert.equal(longestStreak({ [dec31]: 1, [jan1]: 1 }), 2);
 });
+
+/* ---------------------------------------------------------------- countBy 的更多 */
+
+test('countBy 三次取值', () => {
+  const items = [{ k: 'a' }, { k: 'b' }, { k: 'a' }, { k: 'c' }, { k: 'a' }];
+  assert.deepEqual(countBy(items, (item) => item.k), { a: 3, b: 1, c: 1 });
+});
+
+test('countBy 按返回值建键，不会漏掉只出现一次的', () => {
+  const items = ['x1', 'x2', 'y1'];
+  const result = countBy(items, (item) => item[0]);
+  assert.deepEqual(Object.keys(result).sort(), ['x', 'y']);
+  assert.equal(result.x, 2);
+  assert.equal(result.y, 1);
+});
+
+test('countBy 对空字符串键也能计数', () => {
+  const items = [{ k: '' }, { k: '' }];
+  assert.deepEqual(countBy(items, (item) => item.k), { '': 2 });
+});
