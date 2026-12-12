@@ -22,6 +22,8 @@ import {
   pastLabel,
   splitBody,
   startOfDay,
+  timeLabel,
+  timeLabelPrecise,
   todayStamp,
 } from '../web/src/lib/date.ts';
 
@@ -270,4 +272,24 @@ test('dueLabel 的 7 天和 30 天分界', () => {
   // 29 天还是「周后」，30 天进「个月后」
   assert.equal(dueLabel(now + 29 * DAY, now), '4 周后');
   assert.equal(dueLabel(now + 30 * DAY, now), '1 个月后');
+});
+
+/* ---------------------------------------------------------------- 时间格式 */
+
+test('timeLabel 是「几月几日 时:分」', () => {
+  assert.equal(timeLabel(at(2026, 11, 22, 15, 42)), '11 月 22 日 15:42');
+});
+
+test('timeLabel 的时和分补零', () => {
+  assert.equal(timeLabel(at(2026, 1, 5, 9, 7)), '1 月 5 日 09:07');
+  assert.equal(timeLabel(at(2026, 1, 5, 0, 0)), '1 月 5 日 00:00');
+});
+
+test('timeLabelPrecise 多带秒', () => {
+  assert.equal(timeLabelPrecise(at(2026, 11, 22, 15, 42)), '11 月 22 日 15:42:00');
+});
+
+test('timeLabel 用本地时区（不是 UTC）', () => {
+  // 本地 00:05 不该显示成前一天的 16:05
+  assert.equal(timeLabel(at(2026, 11, 22, 0, 5)), '11 月 22 日 00:05');
 });
