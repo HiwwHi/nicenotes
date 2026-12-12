@@ -251,3 +251,51 @@ test('同一个词重复时结果不重复', () => {
   const ids = result.hits.map((hit) => hit.note.id);
   assert.equal(new Set(ids).size, ids.length, '结果里有重复条目');
 });
+
+/* ---------------------------------------------------------------- 只搜标题 */
+
+test('# 前缀只在标题里找', () => {
+  const titleHit = note('th', 'probe 的时序\n正文里没有那个词。', 1);
+  const bodyHit = note('bh', '别的一条\n正文里提到了 probe。', 2);
+
+  const normal = searchNotes([titleHit, bodyHit], 'probe', NOW);
+  assert.equal(normal.hits.length, 2, '普通搜索两条都该有');
+
+  const titled = searchNotes([titleHit, bodyHit], '#probe', NOW);
+  assert.equal(titled.hits.length, 1);
+  assert.equal(titled.hits[0].note.id, 'th');
+  assert.equal(titled.titleOnly, true);
+});
+
+test('普通搜索的 titleOnly 是 false', () => {
+  assert.equal(searchNotes(library, 'probe', NOW).titleOnly, false);
+});
+
+test('只输入一个井号返回空', () => {
+  const result = searchNotes(library, '#', NOW);
+  assert.equal(result.hits.length, 0);
+  assert.equal(result.titleOnly, true);
+});
+
+test('井号后面是空格也能处理', () => {
+  const result = searchNotes(library, '#  probe', NOW);
+  assert.ok(result.hits.length >= 1);
+  assert.equal(result.titleOnly, true);
+});
+
+test('大小写不敏感', () => {
+  const upper = searchNotes(library, '#Probe', NOW);
+  const lower = searchNotes(library, '#probe', NOW);
+  assert.deepEqual(
+    upper.hits.map((hit) => hit.note.id),
+    lower.hits.map((hit) => hit.note.id),
+  );
+});
+
+test('中文标题也能只搜标题', () => {
+  const cn = note('cn', '以太网自协商\nphy 相关。', 1);
+  const other = note('ot', '别的\n正文提到以太网。', 2);
+  const result = searchNotes([cn, other], '#以太网', NOW);
+  assert.equal(result.hits.length, 1);
+  assert.equal(result.hits[0].note.id, 'cn');
+});
