@@ -487,7 +487,7 @@ export function Stream({
       <div className="bulk-bar">
         {/* 用键盘一条条勾的时候，看不见「已选 N 条」在变 —— 让读屏器念出来 */}
         <span className="bulk-count" role="status" aria-live="polite">
-          已选 {selected.size} 条
+          已选 {selected.size} / {ids.length} 条
           {hidden > 0 && <span className="bulk-hidden">（{hidden} 条不在当前结果里）</span>}
         </span>
 
