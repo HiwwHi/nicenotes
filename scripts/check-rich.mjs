@@ -247,3 +247,28 @@ test('表格单元格里的行内代码也处理', () => {
   const html = bodyToHtml('| cmd |\n|---|\n| `ls` |');
   assert.ok(html.includes('<code'), '单元格里的行内代码没处理');
 });
+
+/* ---------------------------------------------------------------- plainText 的标记 */
+
+test('plainText 去掉粗体星号', () => {
+  assert.equal(plainText('**重要**'), '重要');
+});
+
+test('plainText 去掉行首的标题标记', () => {
+  assert.equal(plainText('## 二级标题'), '二级标题');
+  assert.equal(plainText('# 一级'), '一级');
+});
+
+test('plainText 去掉行首引用符', () => {
+  assert.equal(plainText('> 引用一句'), '引用一句');
+});
+
+test('plainText 不碰文件名里的下划线', () => {
+  // 斜体是 _文字_，但 a_b_c 这种太容易误伤，刻意的取舍
+  assert.equal(plainText('看 a_b_c 这个文件'), '看 a_b_c 这个文件');
+});
+
+test('plainText 去掉代码围栏和内链', () => {
+  assert.equal(plainText('```\nprobe\n```'), 'probe');
+  assert.equal(plainText('参见 [[另一条]]'), '参见 另一条');
+});

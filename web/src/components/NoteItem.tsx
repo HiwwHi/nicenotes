@@ -75,6 +75,16 @@ export function NoteItem({
     toast(ok ? '整条复制好了' : '复制不了，浏览器没给剪贴板权限', ok ? 'ok' : 'warn');
   }
 
+  /**
+   * 复制成纯文本：去掉 markdown 标记和代码围栏。
+   *
+   * 贴到聊天工具或者工单里的时候，`**粗体**` 和 ``` 那几行只会碍事。
+   */
+  async function copyPlain() {
+    const ok = await writeClipboard(plainText(note.body));
+    toast(ok ? '复制成纯文本了' : '复制不了，浏览器没给剪贴板权限', ok ? 'ok' : 'warn');
+  }
+
   /** 复制成内链写法，粘到别的笔记里就成了一条虚线链接 */
   async function copyLink() {
     const target = plainText(title) || note.body.slice(0, 20);
@@ -208,6 +218,10 @@ export function NoteItem({
             <button type="button" className="link" onClick={() => void copyNote()}>
               <CopyIcon />
               复制
+            </button>
+            <span className="dot-sep" />
+            <button type="button" className="link" onClick={() => void copyPlain()}>
+              纯文本
             </button>
             <span className="dot-sep" />
             <button type="button" className="link" onClick={() => void copyLink()}>

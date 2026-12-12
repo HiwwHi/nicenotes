@@ -210,6 +210,13 @@ export function plainText(input: string): string {
     .replace(/^\s*([-*]|\d+[.)])\s+/gm, '')
     .replace(WIKI, '$1')
     .replace(/`([^`\n]+)`/g, '$1')
+    // 粗体：**文字** → 文字。只处理成对的星号，斜体不碰（文件名里的下划线
+    // 太容易被误伤，比如 a_b_c）
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    // 行首的 # 标题标记（导入的 markdown 标题会带）
+    .replace(/^#{1,6}\s+/gm, '')
+    // 行首的引用符号
+    .replace(/^>\s?/gm, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
