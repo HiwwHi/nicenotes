@@ -12,7 +12,9 @@
   --surface-2: #fbf7ef;
   --ink: #1f1d18;
   --ink-2: #585449;
-  --ink-3: #948e80;
+  /* 原来的 #948e80 对 #fffdf9 只有 2.94:1，11.5px 的小字要求 4.5:1。
+     这一档专门给小字用，压深到刚过线。 */
+  --ink-3: #6f6a5d;
   --line: #e6dfd1;
   --line-soft: #efe9dc;
   --line-strong: #d6cdb9;
@@ -46,7 +48,8 @@ html[data-theme='dark'] {
   --surface-2: #2a261d;
   --ink: #ece6d8;
   --ink-2: #aca596;
-  --ink-3: #7b7466;
+  /* 深色下原来的 #7b7466 只有 4.01:1，略提一档到过线 */
+  --ink-3: #948d7e;
   --line: #363228;
   --line-soft: #2b281f;
   --line-strong: #474232;
@@ -841,7 +844,12 @@ mark.hit {
   gap: 10px;
   margin-bottom: 14px;
   font-size: 12.5px;
-  color: var(--ink-3);
+  /*
+   * 这里原来用 --ink-3，浅色下对白底只有 2.94:1 —— 12.5px 的小字要求
+   * 4.5:1，实测不达标。这行字是「复习过 3 次 · 上次 2 天前」，属于有信息
+   * 量的内容，不是装饰，该看得清。
+   */
+  color: var(--ink-2);
 }
 
 .review-meta-text {
