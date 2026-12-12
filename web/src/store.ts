@@ -144,8 +144,15 @@ export function toast(text: string, tone: Toast['tone'] = 'ok', action?: Toast['
   set({ toast: { id, text, tone, action } });
   if (toastTimer) clearTimeout(toastTimer);
 
-  // 带操作按钮的提示要多留一会儿，否则手还没移到按钮上就没了
-  const life = action ? 8000 : tone === 'error' ? 5200 : 3200;
+  /*
+   * 带操作按钮的提示要多留一会儿，否则手还没移到按钮上就没了。
+   *
+   * 文案长的还要再加：中文阅读大概 6 字/秒，30 个字只给 3.2 秒等于刚扫到
+   * 一半就消失。按每多 10 个字加 1.2 秒算，封顶 12 秒 —— 再长就挡住界面了。
+   */
+  const base = action ? 8000 : tone === 'error' ? 5200 : 3200;
+  const extra = Math.max(0, Math.ceil((text.length - 16) / 10)) * 1200;
+  const life = Math.min(12000, base + extra);
   toastTimer = setTimeout(() => {
     if (state.toast?.id === id) set({ toast: null });
   }, life);
