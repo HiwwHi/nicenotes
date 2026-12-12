@@ -180,3 +180,42 @@ test('长时间「记得」之后一次「忘了」，间隔回到十分钟', ()
   const due = nextDue(memory, 0, NOW);
   assert.equal(due - NOW, 10 * MINUTE);
 });
+
+/* ---------------------------------------------------------------- 有点模糊 */
+
+test('第一次「有点模糊」给 1 天', () => {
+  const due = nextDue(mem(), 1, NOW);
+  assert.equal(Math.round((due - NOW) / DAY), 1);
+});
+
+test('第二次「有点模糊」给 3 天', () => {
+  const due = nextDue(mem({ reps: 1, interval: 1 }), 1, NOW);
+  assert.equal(Math.round((due - NOW) / DAY), 3);
+});
+
+test('第三次「有点模糊」按 1.7 倍拉开', () => {
+  const due = nextDue(mem({ reps: 2, interval: 10 }), 1, NOW);
+  // max(10 + 1, 10 × 1.7) = 17
+  assert.equal(Math.round((due - NOW) / DAY), 17);
+});
+
+test('「有点模糊」把 ease 每次压 0.05', () => {
+  let memory = mem({ reps: 3, interval: 10, ease: 2.5 });
+  for (let i = 0; i < 4; i += 1) {
+    memory = applyGrade({ memory }, 1, NOW).memory;
+  }
+  assert.equal(Math.round(memory.ease * 100) / 100, 2.3);
+});
+
+test('「有点模糊」的间隔也不是无限的', () => {
+  const due = nextDue(mem({ reps: 10, interval: 300, ease: 2.5 }), 1, NOW);
+  assert.ok(due - NOW <= 365 * DAY);
+});
+
+test('模糊和记得的间隔拉开距离（同一个起点）', () => {
+  const base = mem({ reps: 3, interval: 20, ease: 2.5 });
+  const fuzzy = Math.round((nextDue(base, 1, NOW) - NOW) / DAY);
+  const good = Math.round((nextDue(base, 2, NOW) - NOW) / DAY);
+  assert.ok(fuzzy < good, `模糊 ${fuzzy} 应该明显早于记得 ${good}`);
+  assert.ok(good / fuzzy >= 1.5, `差距不够明显：${fuzzy} vs ${good}`);
+});
