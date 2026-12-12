@@ -12,6 +12,8 @@ export default defineConfig({
   plugins: [react()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version ?? 'dev'),
+    // 构建日期：装上之后想知道手上这版是什么时候的，看版本号不一定想得起来
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
   server: {
     port: 5183,
