@@ -318,7 +318,7 @@ export default function App() {
                     setHistoryIndex(-1);
                   }
                 }}
-                placeholder="搜笔记，汉字或拼音首字母"
+                placeholder="搜笔记；以 # 开头只搜标题"
                 spellCheck={false}
                 aria-label="搜索笔记"
                 onKeyDown={(event) => {

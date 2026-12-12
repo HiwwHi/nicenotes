@@ -562,6 +562,12 @@ export function Stream({
              * 拼音命中在正文里标不出来（ytw 和「以太网」没有共同字符），
              * 不说一句的话，一条没高亮的结果看着像搜错了。
              */}
+            {result.titleOnly && (
+              <>
+                <span className="dot-sep" />
+                <span className="search-pinyin-hint">只在标题里找</span>
+              </>
+            )}
             {result.usedPinyin && (
               <>
                 <span className="dot-sep" />

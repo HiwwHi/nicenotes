@@ -64,6 +64,8 @@ export interface SearchResult {
    * 界面上得说明一句，否则用户看着一条完全没高亮的结果会以为搜错了。
    */
   usedPinyin: boolean;
+  /** 这次查询是不是「# 只搜标题」 */
+  titleOnly: boolean;
 }
 
 interface Doc {
@@ -115,6 +117,19 @@ function toDoc(note: StoredNote): Doc {
 }
 
 /** 某个词在这篇笔记里出现几次。完全没命中时再做两级退让 */
+/**
+ * 这条笔记的标题里有没有这些词里的任意一个。
+ *
+ * 标题就是正文第一行（和视图层 splitBody 的口径一致）—— 这里不 import
+ * splitBody 是为了让 search.ts 不依赖 date.ts。
+ */
+function titleHasTerm(note: StoredNote, terms: string[]): boolean {
+  const cut = note.body.indexOf('\n');
+  const title = cut === -1 ? note.body : note.body.slice(0, cut);
+  const tokens = new Set(tokenize(title));
+  return terms.some((term) => tokens.has(term));
+}
+
 function termFreq(doc: Doc, term: string): number {
   const direct = doc.counts.get(term);
   if (direct) return direct;
@@ -143,8 +158,18 @@ const PINYIN_WEIGHT = 7;
  * 命中段数越多的排越前，但不会因为少命中一段就被剔除。
  */
 export function searchNotes(notes: StoredNote[], query: string, now = Date.now()): SearchResult {
-  const text = query.trim();
-  if (!text) return { hits: [], terms: [], marks: [], usedPinyin: false };
+  const raw = query.trim();
+  if (!raw) return { hits: [], terms: [], marks: [], usedPinyin: false, titleOnly: false };
+
+  /*
+   * 前缀 # 只在标题里找。
+   *
+   * 想找「那条讲 probe 的」和「标题就叫 probe 的」是两回事 —— 正文里提过
+   * 一次 probe 的笔记会把真正想找的那条淹掉。
+   */
+  const titleOnly = raw.startsWith('#');
+  const text = titleOnly ? raw.slice(1).trim() : raw;
+  if (!text) return { hits: [], terms: [], marks: [], usedPinyin: false, titleOnly };
 
   const alive = notes.filter((note) => !note.deletedAt);
   const groups = text
@@ -157,7 +182,7 @@ export function searchNotes(notes: StoredNote[], query: string, now = Date.now()
     const hits = alive
       .filter((note) => note.body.toLowerCase().includes(text.toLowerCase()))
       .map<SearchHit>((note) => ({ note, score: 100, coverage: 1, matched: [text] }));
-    return { hits, terms: [text], marks: [text], usedPinyin: false };
+    return { hits, terms: [text], marks: [text], usedPinyin: false, titleOnly };
   }
 
   const allTerms = uniq(groups.flat());
@@ -222,8 +247,18 @@ export function searchNotes(notes: StoredNote[], query: string, now = Date.now()
     return { doc, raw, matched: [...matched], coverage, viaPinyin };
   });
 
-  const kept = scored.filter((item): item is NonNullable<typeof item> => item !== null);
-  if (kept.length === 0) return { hits: [], terms: allTerms, marks: [], usedPinyin: false };
+  const scoredHits = scored.filter((item): item is NonNullable<typeof item> => item !== null);
+  if (scoredHits.length === 0) {
+    return { hits: [], terms: allTerms, marks: [], usedPinyin: false, titleOnly };
+  }
+
+  // # 模式下只留标题里真有的。正文里提过一次的不算 —— 那正是这个模式要排除的
+  const kept = titleOnly
+    ? scoredHits.filter((item) => titleHasTerm(item.doc.note, allTerms))
+    : scoredHits;
+  if (kept.length === 0) {
+    return { hits: [], terms: allTerms, marks: [], usedPinyin: false, titleOnly };
+  }
 
   kept.sort((a, b) => b.raw - a.raw);
   const top = kept[0]!.raw;
@@ -238,7 +273,13 @@ export function searchNotes(notes: StoredNote[], query: string, now = Date.now()
 
   const usedPinyin = kept.some((item) => item.viaPinyin);
 
-  return { hits, terms: allTerms, marks: uniq(hits.flatMap((hit) => hit.matched)), usedPinyin };
+  return {
+    hits,
+    terms: allTerms,
+    marks: uniq(hits.flatMap((hit) => hit.matched)),
+    usedPinyin,
+    titleOnly,
+  };
 }
 
 /**
