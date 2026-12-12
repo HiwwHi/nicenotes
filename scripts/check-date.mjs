@@ -233,3 +233,41 @@ test('2 月 1 日减一天回到 1 月 31 日', () => {
 test('startOfDay 在月末那天不会跑到下个月', () => {
   assert.equal(dayKey(startOfDay(at(2026, 1, 31, 23, 59))), '2026-01-31');
 });
+
+/* ---------------------------------------------------------------- 更远的档位 */
+
+test('dueLabel 十几天说「周后」', () => {
+  const now = at(2026, 11, 22, 12);
+  assert.equal(dueLabel(now + 10 * DAY, now), '1 周后');
+  assert.equal(dueLabel(now + 14 * DAY, now), '2 周后');
+});
+
+test('dueLabel 一个多月说「个月后」', () => {
+  const now = at(2026, 11, 22, 12);
+  assert.equal(dueLabel(now + 45 * DAY, now), '2 个月后');
+});
+
+test('dueLabel 一年以上说「年后」，保留一位小数', () => {
+  const now = at(2026, 11, 22, 12);
+  assert.equal(dueLabel(now + 400 * DAY, now), '1.1 年后');
+});
+
+test('pastLabel 一个多月说「个月前」', () => {
+  const now = at(2026, 11, 22, 12);
+  assert.equal(pastLabel(now - 45 * DAY, now), '2 个月前');
+});
+
+test('pastLabel 一年以上说「年前」', () => {
+  const now = at(2026, 11, 22, 12);
+  assert.equal(pastLabel(now - 400 * DAY, now), '1 年前');
+});
+
+test('dueLabel 的 7 天和 30 天分界', () => {
+  const now = at(2026, 11, 22, 12);
+  // 6 天还是「天后」，7 天进「周后」
+  assert.equal(dueLabel(now + 6 * DAY, now), '6 天后');
+  assert.equal(dueLabel(now + 7 * DAY, now), '1 周后');
+  // 29 天还是「周后」，30 天进「个月后」
+  assert.equal(dueLabel(now + 29 * DAY, now), '4 周后');
+  assert.equal(dueLabel(now + 30 * DAY, now), '1 个月后');
+});
