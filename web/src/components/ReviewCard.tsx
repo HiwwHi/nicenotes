@@ -12,10 +12,11 @@ interface Props {
   onGrade: (grade: Grade) => void;
   onEdit: () => void;
   onSkip: () => void;
+  onCopy: () => void;
   reviewedToday: number;
 }
 
-export function ReviewCard({ note, kind, revealed, onReveal, onGrade, onEdit, onSkip, reviewedToday }: Props) {
+export function ReviewCard({ note, kind, revealed, onReveal, onGrade, onEdit, onSkip, onCopy, reviewedToday }: Props) {
   const now = Date.now();
   const { title, rest } = splitBody(note.body);
   const needsReveal = rest.length > 0;
@@ -81,6 +82,10 @@ export function ReviewCard({ note, kind, revealed, onReveal, onGrade, onEdit, on
       <div className="review-foot">
         <button type="button" className="link" onClick={onEdit}>
           改一下
+        </button>
+        <span className="dot-sep" />
+        <button type="button" className="link" onClick={onCopy}>
+          复制
         </button>
         <span className="dot-sep" />
         <button type="button" className="link" onClick={onSkip}>

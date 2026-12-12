@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dayGroupLabel, dayKey, dueLabel, splitBody, todayStamp } from '../lib/date';
 import { downloadText } from '../lib/download';
 import { plainText } from '../lib/rich';
+import { writeClipboard } from '../lib/clipboard';
 import { relatedNotes, searchNotes } from '../lib/search';
 import { shuffle } from '../lib/shuffle';
 import { archiveNote, archiveNotes, buildMarkdown, postponeNotes, removeNotes, toast, unarchiveNotes } from '../store';
@@ -199,6 +200,13 @@ export function Stream({
   }, [review, alive, now]);
 
   /** 第一屏那张已经在最显眼的位置了，流里不再出现第二次 */
+  /** 把当前这张卡的内容复制成纯文本 */
+  async function copyCard() {
+    if (!review) return;
+    const ok = await writeClipboard(plainText(review.note.body));
+    toast(ok ? '复制成纯文本了' : '复制不了，浏览器没给剪贴板权限', ok ? 'ok' : 'warn');
+  }
+
   const heroId = review?.note.id ?? peek?.id;
 
   const streamed = useMemo(() => {
@@ -645,6 +653,7 @@ export function Stream({
             onReveal={onReveal}
             onGrade={onGrade}
             onEdit={() => onEdit(review.note)}
+            onCopy={() => void copyCard()}
             onSkip={onSkip}
           />
         </div>
