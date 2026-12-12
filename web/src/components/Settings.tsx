@@ -101,6 +101,11 @@ export function Settings({ theme, onTheme }: Props) {
   const intervals = notes
     .filter((note) => !note.deletedAt && note.memory.reps > 0)
     .map((note) => note.memory.interval);
+  // 全部笔记的正文长度之和。markdown 符号也算进去，是个近似值
+  const totalChars = notes
+    .filter((note) => !note.deletedAt)
+    .reduce((sum, note) => sum + note.body.length, 0);
+
   const avgInterval =
     intervals.length === 0
       ? 0
@@ -386,6 +391,8 @@ export function Settings({ theme, onTheme }: Props) {
         {firstAt != null && (
           <p className="panel-note">
             从 {new Date(firstAt).toLocaleDateString('zh-CN')} 记到现在，跨了 {daysSince} 天。
+            {totalChars > 0 &&
+              ` 一共写了 ${totalChars >= 10000 ? `${(totalChars / 10000).toFixed(1)} 万` : `${totalChars} `}字。`}
             {avgInterval > 0 && ` 手上这些平均每 ${avgInterval} 天见一次面。`}
           </p>
         )}
