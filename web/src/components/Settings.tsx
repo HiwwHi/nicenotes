@@ -115,6 +115,21 @@ export function Settings({ theme, onTheme }: Props) {
     toast('已导出，是一个普通 JSON 文件');
   }
 
+  /** 不含归档的备份：给别的工具读的时候，那部分通常不需要 */
+  function doExportUnarchived() {
+    const count = notes.filter((note) => !note.deletedAt && !note.archivedAt).length;
+    if (count === 0) {
+      toast('没有未归档的笔记可导出', 'warn');
+      return;
+    }
+    downloadText(
+      buildExport(false),
+      `nicenotes-${count}条-不含归档-${todayStamp()}.json`,
+      'application/json',
+    );
+    toast(`已导出 ${count} 条，归档的没算进来`);
+  }
+
   async function doChangePassword(event: React.FormEvent) {
     event.preventDefault();
     if (!pwCurrent || pwNext.length < 8) return;
@@ -450,6 +465,9 @@ export function Settings({ theme, onTheme }: Props) {
         <div className="panel-actions">
           <button type="button" className="btn btn-ghost" onClick={doExport}>
             导出全部
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={doExportUnarchived}>
+            导出未归档
           </button>
           <button type="button" className="btn btn-ghost" onClick={doExportMarkdown}>
             导出 Markdown

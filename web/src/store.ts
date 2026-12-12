@@ -1151,13 +1151,23 @@ export async function signOut(): Promise<void> {
 
 /* ---------------------------------------------------------------- 导入导出 */
 
-export function buildExport(): string {
+/**
+ * 整份备份。
+ *
+ * includeArchived 为 false 时把「不再复习」的那些排除掉 —— 归档不是删除，
+ * 它们还在库里；但一份给别的工具读的备份里，通常不希望它们出现。
+ */
+export function buildExport(includeArchived = true): string {
+  const source = includeArchived
+    ? visibleNotes(state.notes)
+    : visibleNotes(state.notes).filter((note) => !note.archivedAt);
+
   return JSON.stringify(
     {
       app: 'nicenotes',
       version: 2,
       exportedAt: new Date().toISOString(),
-      notes: visibleNotes(state.notes).map(({ baseUpdatedAt, ...rest }) => {
+      notes: source.map(({ baseUpdatedAt, ...rest }) => {
         void baseUpdatedAt;
         return rest;
       }),
