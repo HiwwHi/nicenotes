@@ -202,6 +202,18 @@ export function Stream({
     return pool[pool.length - 1] ?? null;
   }, [review, alive, now]);
 
+  // 推迟菜单打开后点别处就收起来，别一直悬在批量条上方
+  useEffect(() => {
+    if (!postponeOpen) return;
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('.bulk-postpone-menu, .bulk-postpone-trigger')) return;
+      setPostponeOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [postponeOpen]);
+
   /** 第一屏那张已经在最显眼的位置了，流里不再出现第二次 */
   /** 把当前这张卡的内容复制成纯文本 */
   async function copyCard() {
@@ -541,7 +553,7 @@ export function Stream({
           </button>
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="btn btn-ghost btn-sm bulk-postpone-trigger"
             disabled={selected.size === 0}
             aria-expanded={postponeOpen}
             onClick={() => setPostponeOpen((open) => !open)}
