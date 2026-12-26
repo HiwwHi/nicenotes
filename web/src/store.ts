@@ -864,7 +864,12 @@ async function undoGrade(
   const newToday = wasNew ? Math.max(0, state.newToday - 1) : state.newToday;
   const sessionDone = state.sessionDone.filter((item) => item !== id);
 
-  set({ log: reverted, newToday, sessionDone });
+  /*
+   * 卡片也退回去：评分后 advance() 已经把当前卡片换成了下一条，撤销完却
+   * 停在别的笔记上，用户想再评刚才那条还得自己翻回去。
+   * revealed 保持 true —— 刚才是看过内容才评的，不必再看一遍封面。
+   */
+  set({ log: reverted, newToday, sessionDone, currentId: id, revealed: true });
   void local.writeMeta('log', reverted);
   void local.writeMeta('newToday', newToday);
 
