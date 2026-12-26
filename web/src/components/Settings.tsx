@@ -173,14 +173,20 @@ export function Settings({ theme, onTheme }: Props) {
     }
   }
 
-  function doExportMarkdown() {
-    const text = buildMarkdown();
+  function doExportMarkdown(includeArchived = true) {
+    const text = buildMarkdown(undefined, includeArchived);
     if (!text.trim()) {
       toast('还没有笔记可以导出', 'warn');
       return;
     }
 
-    downloadText(text, `nicenotes-${liveCount}条-${todayStamp()}.md`, 'text/markdown;charset=utf-8');
+    const count = includeArchived ? liveCount : liveCount - archivedCount;
+    const suffix = includeArchived ? '' : '-不含归档';
+    downloadText(
+      text,
+      `nicenotes-${count}条${suffix}-${todayStamp()}.md`,
+      'text/markdown;charset=utf-8',
+    );
 
     /*
      * 正文里以 ## 开头的行，在不同工具里含义不一样 —— 这份文件的结构就是
@@ -484,8 +490,11 @@ export function Settings({ theme, onTheme }: Props) {
           <button type="button" className="btn btn-ghost" onClick={doExportUnarchived}>
             导出未归档
           </button>
-          <button type="button" className="btn btn-ghost" onClick={doExportMarkdown}>
+          <button type="button" className="btn btn-ghost" onClick={() => doExportMarkdown()}>
             导出 Markdown
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => doExportMarkdown(false)}>
+            导出未归档 MD
           </button>
           <button type="button" className="btn btn-ghost" onClick={doExportHtml}>
             导出 HTML
