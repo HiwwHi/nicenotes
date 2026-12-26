@@ -1259,20 +1259,43 @@ export async function importJson(raw: string): Promise<ImportResult> {
       continue;
     }
 
-    const updatedAt = Number(item.updatedAt ?? now);
+    // JSON 是用户手改得动的文件：某个字段写成字符串或 null 时，直接展开
+    // 会把 due 变成字符串（排序算出 NaN）、把 deletedAt 变成真值（笔记永远
+    // 不显示）。每个数值字段都过一遍有限数检查，坏值退回默认。
+    const finite = (value: unknown, fallback: number): number => {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    };
+    const updatedAt = finite(item.updatedAt ?? now, now);
+    const fresh = freshMemory(updatedAt);
+    const rawMemory = (item.memory ?? {}) as typeof fresh;
     const note: StoredNote = {
       id,
       body: clipBody(normalizeBody(String(item.body))),
-      createdAt: Number(item.createdAt ?? updatedAt),
+      createdAt: finite(item.createdAt ?? updatedAt, updatedAt),
       updatedAt,
-      deletedAt: item.deletedAt ?? null,
+      deletedAt:
+        typeof item.deletedAt === 'number' && Number.isFinite(item.deletedAt)
+          ? item.deletedAt
+          : null,
       // 归档状态也要带回来，否则「不再复习」的笔记会重新涌进复习队列
-      archivedAt: typeof item.archivedAt === 'number' ? item.archivedAt : null,
+      archivedAt: typeof item.archivedAt === 'number' && Number.isFinite(item.archivedAt)
+        ? item.archivedAt
+        : null,
       memory: {
-        ...freshMemory(updatedAt),
-        ...(item.memory ?? {}),
+        due: finite(rawMemory.due, fresh.due),
+        interval: finite(rawMemory.interval, fresh.interval),
+        ease: finite(rawMemory.ease, fresh.ease),
+        reps: finite(rawMemory.reps, fresh.reps),
+        lapses: finite(rawMemory.lapses, fresh.lapses),
+        lastReviewedAt:
+          rawMemory.lastReviewedAt == null ? null : finite(rawMemory.lastReviewedAt, updatedAt),
+        lastGrade: (() => {
+          const grade = finite(rawMemory.lastGrade, -1);
+          return grade === 0 || grade === 1 || grade === 2 ? grade : null;
+        })(),
       },
-      reviewCount: Number(item.reviewCount ?? 0),
+      reviewCount: finite(item.reviewCount ?? 0, 0),
       /*
        * 示例笔记的标记也得带回来。
        *
