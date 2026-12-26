@@ -219,3 +219,28 @@ test('模糊和记得的间隔拉开距离（同一个起点）', () => {
   assert.ok(fuzzy < good, `模糊 ${fuzzy} 应该明显早于记得 ${good}`);
   assert.ok(good / fuzzy >= 1.5, `差距不够明显：${fuzzy} vs ${good}`);
 });
+
+test('连续「忘了」不会把 ease 压到负数或低于 1.3', () => {
+  let memory = mem({ reps: 5, interval: 30, ease: 1.35 });
+  for (let i = 0; i < 10; i += 1) {
+    memory = applyGrade({ memory }, 0, NOW).memory;
+  }
+  assert.equal(memory.ease, 1.3);
+  assert.equal(memory.interval, 0);
+});
+
+test('「记得」之后「忘了」，lapses 加一但 ease 回到起点附近', () => {
+  let memory = mem({ reps: 3, interval: 14, ease: 2.66, lapses: 1 });
+  memory = applyGrade({ memory }, 2, NOW).memory;
+  const before = memory.ease;
+  memory = applyGrade({ memory }, 0, NOW).memory;
+  assert.equal(memory.lapses, 2);
+  assert.ok(Math.abs(memory.ease - (before - 0.2)) < 0.0001);
+});
+
+test('applyGrade 不改原 note 对象', () => {
+  const original = { memory: mem(), reviewCount: 3 };
+  const snapshot = JSON.stringify(original);
+  applyGrade(original, 2, NOW);
+  assert.equal(JSON.stringify(original), snapshot);
+});
