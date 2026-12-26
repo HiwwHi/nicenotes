@@ -361,6 +361,9 @@ export function Composer({ mode, initial, noteId, onClose, onSubmit }: Props) {
                 }
                 if (event.key === 'Escape') {
                   event.preventDefault();
+                  // 不拦住冒泡的话，下面 window 上那个 Esc 监听会把整个
+                  // 编辑框一起关掉 —— 按 Esc 只是想退掉这个补全浮层
+                  event.stopPropagation();
                   setSuggest(null);
                   return;
                 }
