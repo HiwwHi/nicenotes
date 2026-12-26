@@ -625,7 +625,14 @@ export async function restoreNote(id: string): Promise<void> {
 /** 不再复习这条。笔记本身留着，想翻回来随时能找到 */
 export async function archiveNote(id: string): Promise<void> {
   const note = state.notes.find((item) => item.id === id);
-  if (!note || note.archivedAt) return;
+  if (!note) return;
+
+  // 展开的归档笔记上显示的是「恢复复习」，点和它走同一个按钮 —— 原来
+  // 遇到 archivedAt 直接 return，按钮点了毫无反应
+  if (note.archivedAt) {
+    await unarchiveNote(id);
+    return;
+  }
 
   const now = Date.now();
   await store({ ...note, archivedAt: now, updatedAt: now });
