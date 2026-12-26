@@ -1595,7 +1595,7 @@ ${buildToc(notes)}
 <main>
 ${items}
 </main>
-<footer class="foot">由 NiceNotes 导出 · ${new Date().toLocaleString('zh-CN')}</footer>
+<footer class="foot">由 NiceNotes 导出 · ${notes.length} 条 · ${new Date().toLocaleString('zh-CN')}</footer>
 </body>
 </html>`;
 }
