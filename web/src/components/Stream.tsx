@@ -85,6 +85,8 @@ export function Stream({
 
   /** 上一次点的是哪条 —— Shift 连选从它开始算 */
   const anchorRef = useRef<string | null>(null);
+  /** 批量「推迟」的小菜单开没开 */
+  const [postponeOpen, setPostponeOpen] = useState(false);
 
   /**
    * 多选时点一条。按住 Shift 就从上一次点的那条连到这条一起选上。
@@ -121,6 +123,7 @@ export function Stream({
   const exitSelect = useCallback(() => {
     setSelectMode(false);
     setSelected(new Set());
+    setPostponeOpen(false);
     anchorRef.current = null;
   }, []);
 
@@ -452,9 +455,10 @@ export function Stream({
     exitSelect();
   }
 
-  /** 一段时间没空看的话，把选中的往后推一周 */
-  async function bulkPostpone() {
-    await postponeNotes([...selected], 7);
+  /** 一段时间没空看的话，把选中的往后推几天 */
+  async function bulkPostpone(days: number) {
+    await postponeNotes([...selected], days);
+    setPostponeOpen(false);
     exitSelect();
   }
 
@@ -499,6 +503,25 @@ export function Stream({
           {hidden > 0 && <span className="bulk-hidden">（{hidden} 条不在当前结果里）</span>}
         </span>
 
+        {postponeOpen && (
+          <div className="bulk-postpone-menu" role="menu" aria-label="推迟多久">
+            {[
+              [1, '明天'],
+              [7, '一周后'],
+              [30, '一个月后'],
+            ].map(([days, label]) => (
+              <button
+                key={days}
+                type="button"
+                role="menuitem"
+                onClick={() => void bulkPostpone(Number(days))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="bulk-actions">
           <button
             type="button"
@@ -520,9 +543,10 @@ export function Stream({
             type="button"
             className="btn btn-ghost btn-sm"
             disabled={selected.size === 0}
-            onClick={() => void bulkPostpone()}
+            aria-expanded={postponeOpen}
+            onClick={() => setPostponeOpen((open) => !open)}
           >
-            推迟一周
+            推迟
           </button>
           <button
             type="button"

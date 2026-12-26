@@ -2520,3 +2520,39 @@ mark.hit {
   background: var(--bg-deep);
   color: var(--ink);
 }
+
+/* 批量「推迟」的小菜单：挂在批量条上方，不占正文位置 */
+.bulk-bar {
+  position: relative;
+}
+
+.bulk-postpone-menu {
+  position: absolute;
+  right: 96px;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  z-index: 71;
+}
+
+.bulk-postpone-menu button {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 12.5px/1.4 var(--font-sans);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bulk-postpone-menu button:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
