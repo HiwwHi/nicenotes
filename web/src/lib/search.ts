@@ -127,7 +127,12 @@ function titleHasTerm(note: StoredNote, terms: string[]): boolean {
   const cut = note.body.indexOf('\n');
   const title = cut === -1 ? note.body : note.body.slice(0, cut);
   const tokens = new Set(tokenize(title));
-  return terms.some((term) => tokens.has(term));
+  // # 模式下也认拼音首字母：普通搜 ytw 能靠读音找到「以太网」，
+  // #ytw 却找不到的话，用户只会觉得这个前缀坏了
+  const initials = initialsOf(title);
+  return terms.some(
+    (term) => tokens.has(term) || (looksLikeInitials(term) && initials.includes(term)),
+  );
 }
 
 function termFreq(doc: Doc, term: string): number {

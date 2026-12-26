@@ -299,3 +299,20 @@ test('中文标题也能只搜标题', () => {
   assert.equal(result.hits.length, 1);
   assert.equal(result.hits[0].note.id, 'cn');
 });
+
+test('# 模式也认拼音首字母（和普通搜索一致）', () => {
+  const cn = note('cn', '以太网自协商\nphy 相关。', 1);
+  const other = note('ot', '别的\n正文提到以太网。', 2);
+  const result = searchNotes([cn, other], '#ytw', NOW);
+  assert.equal(result.hits.length, 1);
+  assert.equal(result.hits[0].note.id, 'cn');
+  assert.equal(result.titleOnly, true);
+});
+
+test('# 模式的拼音匹配不会把正文命中的放进来', () => {
+  const cn = note('cn', '以太网自协商\n正文里有 ytw 三个字母。', 1);
+  const bodyOnly = note('bo', '别的标题\n正文里也有 ytw。', 2);
+  const result = searchNotes([cn, bodyOnly], '#ytw', NOW);
+  assert.equal(result.hits.length, 1);
+  assert.equal(result.hits[0].note.id, 'cn');
+});
