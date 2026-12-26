@@ -829,7 +829,7 @@ async function applyGradeAndStore(
 
   toast(GRADE_META.find((item) => item.grade === value)?.label ?? '记下了', 'ok', {
     label: '撤销',
-    run: () => void undoGrade(id, before, log, wasNew),
+    run: () => void undoGrade(id, before, log, wasNew, today),
   });
 }
 
@@ -839,6 +839,7 @@ async function undoGrade(
   before: { memory: StoredNote['memory']; reviewCount: number; updatedAt: number },
   log: Record<string, number>,
   wasNew: boolean,
+  scoredDay: string,
 ): Promise<void> {
   const note = state.notes.find((item) => item.id === id);
   if (!note) {
@@ -854,15 +855,21 @@ async function undoGrade(
    */
   await store({ ...note, memory: before.memory, reviewCount: before.reviewCount, updatedAt: before.updatedAt });
 
-  // 今天的计数和「本轮已看过」也一起退回去，否则撤销完却少算一次
+  /*
+   * 评分那天记的那一笔要退回到那一天。
+   *
+   * 原来用「撤销时的今天」去减：23:59 评分、00:01 点撤销的话，昨天那笔还留着，
+   * 反而把今天已有的复习数扣掉了一次。跨天时「新笔记今天看几条」也不该动。
+   */
   const today = dayKey(Date.now());
   const reverted = { ...log };
   // 减到 0 就把这个键去掉，别在记录里留一串值为 0 的日期
-  const left = (reverted[today] ?? 0) - 1;
-  if (left > 0) reverted[today] = left;
-  else delete reverted[today];
+  const left = (reverted[scoredDay] ?? 0) - 1;
+  if (left > 0) reverted[scoredDay] = left;
+  else delete reverted[scoredDay];
 
-  const newToday = wasNew ? Math.max(0, state.newToday - 1) : state.newToday;
+  const newToday =
+    wasNew && today === scoredDay ? Math.max(0, state.newToday - 1) : state.newToday;
   const sessionDone = state.sessionDone.filter((item) => item !== id);
 
   /*
