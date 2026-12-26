@@ -129,6 +129,16 @@ export function NoteItem({
                 <span>复习 {note.reviewCount} 次</span>
               </>
             )}
+            {!note.archivedAt && note.reviewCount > 0 && note.memory.due < now && (
+              <>
+                <span className="dot-sep" />
+                <span className="item-overdue">
+                  {Math.floor((now - note.memory.due) / 86_400_000) >= 1
+                    ? `逾期 ${Math.floor((now - note.memory.due) / 86_400_000)} 天`
+                    : '今天到期'}
+                </span>
+              </>
+            )}
             {note.archivedAt ? (
               <>
                 <span className="dot-sep" />

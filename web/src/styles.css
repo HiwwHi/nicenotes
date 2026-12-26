@@ -2556,3 +2556,8 @@ mark.hit {
   background: var(--accent-soft);
   color: var(--ink);
 }
+
+/* 列表项里到期/逾期的小字（卡片上已经有 chip，列表里也该看得见） */
+.item-overdue {
+  color: var(--bad);
+}
