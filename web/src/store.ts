@@ -573,10 +573,21 @@ export async function editNote(id: string, body: string): Promise<boolean> {
   const newTitle = plainText(splitBody(text).title).trim();
   let brokenLinks = 0;
   if (oldTitle && newTitle && oldTitle !== newTitle) {
-    const link = `[[${oldTitle}]]`;
-    brokenLinks = state.notes.filter(
-      (item) => item.id !== id && !item.deletedAt && item.body.includes(link),
-    ).length;
+    /*
+     * 内链跳转本来就是「精确优先，否则包含匹配」：
+     * [[probe 慢，先怀疑 regulator]] 能点到，[[prob]] 也能点到。
+     * 所以改标题时要扫所有内链，看旧标题是否包含链接文本 —— 只查精确的
+     * [[旧标题]] 会漏掉那些缩写式的引用，改完悄悄断掉还不提示。
+     */
+    const linkRe = /\[\[([^[\]\n]+)\]\]/g;
+    brokenLinks = state.notes.filter((item) => {
+      if (item.id === id || item.deletedAt) return false;
+      for (const match of item.body.matchAll(linkRe)) {
+        const wanted = (match[1] ?? '').trim();
+        if (wanted && oldTitle.includes(wanted)) return true;
+      }
+      return false;
+    }).length;
   }
 
   if (tooLong) {
