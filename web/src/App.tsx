@@ -383,7 +383,7 @@ export default function App() {
             {historyOpen && !query && searches.length > 0 && (
               <div className="search-history">
                 <div className="search-history-head">
-                  <span>最近搜过</span>
+                  <span>最近搜过 · {searches.length} 条</span>
                   <button
                     type="button"
                     onClick={() => {
