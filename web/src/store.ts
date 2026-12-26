@@ -745,7 +745,8 @@ export async function postponeNotes(ids: string[], days: number): Promise<number
   const changed: StoredNote[] = [];
 
   for (const note of state.notes) {
-    if (!wanted.has(note.id) || note.deletedAt) continue;
+    // 归档的已经不复习了，改它的 due 没有意义，还会悄悄污染数据
+    if (!wanted.has(note.id) || note.deletedAt || note.archivedAt) continue;
     const base = Math.max(note.memory.due, now);
     changed.push({
       ...note,
