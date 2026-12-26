@@ -87,3 +87,26 @@ test('中文注释里的字不被当成关键字', () => {
   const out = highlightCode('// 这里的 if 不是关键字', 'c');
   assert.deepEqual(kinds(out), ['comment']);
 });
+
+test('C 风格块注释里的关键字不单独着色', () => {
+  const out = highlightCode('/* if return */ int x;', 'c');
+  const comment = out.find((t) => t.kind === 'comment');
+  assert.ok(comment, '没认出块注释');
+  assert.ok(comment.text.includes('if return'));
+});
+
+test('python 的井号注释', () => {
+  const out = highlightCode('print(1)  # 注释', 'python');
+  assert.ok(out.some((t) => t.kind === 'comment' && t.text.includes('注释')));
+});
+
+test('dts 里的字符串整体着色', () => {
+  const out = highlightCode('status = "okay";', 'dts');
+  assert.ok(out.some((t) => t.kind === 'string' && t.text === '"okay"'));
+});
+
+test('长代码块不抛错，且拼回去等于原文', () => {
+  const code = 'int main() {\n' + '  printf("x = %d\\n", 1); // 注释\n'.repeat(50) + '  return 0;\n}';
+  const out = highlightCode(code, 'c');
+  assert.equal(out.map((t) => t.text).join(''), code);
+});
