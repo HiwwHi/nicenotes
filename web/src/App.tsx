@@ -324,6 +324,8 @@ export default function App() {
                 spellCheck={false}
                 aria-label="搜索笔记"
                 onKeyDown={(event) => {
+                  // 中文输入法选字按 Enter 是「确认这个字」，不是「打开第一条结果」
+                  if (event.nativeEvent.isComposing) return;
                   // 历史面板开着的时候，上下键和回车先归它用
                   if (historyOpen && searches.length > 0) {
                     if (event.key === 'ArrowDown') {

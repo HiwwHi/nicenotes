@@ -340,6 +340,8 @@ export function Composer({ mode, initial, noteId, onClose, onSubmit }: Props) {
             }}
             onBlur={() => setSuggest(null)}
             onKeyDown={(event) => {
+              // 输入法选字期间，Enter/↑↓ 归输入法，不归补全浮层
+              if (event.nativeEvent.isComposing) return;
               // Ctrl+Enter 走全局监听，这里只管 Tab 缩进
               // 补全浮层开着的时候，方向键和回车先归它用
               if (suggest && candidates.length > 0) {
