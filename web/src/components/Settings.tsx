@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { hasBackend } from '../lib/api';
 import { pastLabel, splitBody, todayStamp } from '../lib/date';
+import { writeClipboard } from '../lib/clipboard';
 import { downloadText } from '../lib/download';
 import { clearSearches, readSearches } from '../lib/history';
 import { buildHeatmap, computeStreak, longestStreak, totalReviews, weekReviews } from '../lib/stats';
@@ -611,7 +612,20 @@ export function Settings({ theme, onTheme }: Props) {
           ——装完主屏直接出现图标，全屏打开，不用手动「分享 → 添加到主屏幕」。
         </p>
         <p className="panel-note">
-          NiceNotes v{__APP_VERSION__} · 构建于 {__BUILD_DATE__} · MIT ·{' '}
+          NiceNotes{' '}
+          <button
+            type="button"
+            className="link"
+            title="点一下复制版本信息，报问题的时候用得上"
+            onClick={() =>
+              void writeClipboard(`NiceNotes v${__APP_VERSION__} · 构建于 ${__BUILD_DATE__}`).then((ok) =>
+                toast(ok ? '版本信息复制好了' : '复制不了', ok ? 'ok' : 'warn'),
+              )
+            }
+          >
+            v{__APP_VERSION__}
+          </button>{' '}
+          · 构建于 {__BUILD_DATE__} · MIT ·{' '}
           <a href="https://github.com/HiwwHi/nicenotes" target="_blank" rel="noreferrer">
             源码
           </a>
