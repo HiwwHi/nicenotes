@@ -725,6 +725,12 @@ export async function resetSchedule(): Promise<number> {
     await store({ ...note, memory: freshMemory(now), reviewCount: 0, updatedAt: now });
   }
 
+  /*
+   * 本轮已看过的清单也清空。不清的话，今天评过的那些虽然排期归零了，
+   * 还是被 pickNext 排除在外 —— 用户点「放回起点」想重新过一遍，卡片区
+   * 却说「今天的都看完了」。
+   */
+  set({ sessionDone: [], revealed: false });
   advance();
   toast(`把 ${targets.length} 条的排期放回了起点`);
   scheduleSync();
