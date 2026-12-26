@@ -293,3 +293,21 @@ test('timeLabel 用本地时区（不是 UTC）', () => {
   // 本地 00:05 不该显示成前一天的 16:05
   assert.equal(timeLabel(at(2026, 11, 22, 0, 5)), '11 月 22 日 00:05');
 });
+
+test('连续加减同样的天数会回到原点', () => {
+  const start = at(2026, 11, 22, 15, 42);
+  assert.equal(dayKey(addDays(addDays(start, 37), -37)), dayKey(start));
+  assert.equal(dayKey(addDays(addDays(start, -37), 37)), dayKey(start));
+});
+
+test('闰年 2 月 29 日减 365 天落在下一年的 3 月 1 日', () => {
+  // 2024 是闰年，2 月 29 日减去 365 天到 2023-03-01（跨的那个 2 月没有 29 日）
+  assert.equal(dayKey(addDays(at(2024, 2, 29, 12), -365)), '2023-03-01');
+  assert.equal(dayKey(at(2024, 2, 29, 12)), '2024-02-29');
+});
+
+test('startOfDay 在 23:59:59 仍属于当天', () => {
+  const veryLate = new Date(2026, 10, 22, 23, 59, 59, 999).getTime();
+  assert.equal(dayKey(startOfDay(veryLate)), '2026-11-22');
+  assert.equal(new Date(startOfDay(veryLate)).getHours(), 0);
+});
