@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { hasBackend } from '../lib/api';
 import { pastLabel, splitBody, todayStamp } from '../lib/date';
 import { downloadText } from '../lib/download';
+import { clearSearches, readSearches } from '../lib/history';
 import { buildHeatmap, computeStreak, longestStreak, totalReviews, weekReviews } from '../lib/stats';
 import type { Theme } from '../lib/theme';
 import {
@@ -45,6 +46,7 @@ export function Settings({ theme, onTheme }: Props) {
   const [confirmReset, setConfirmReset] = useState(false);
   // 改密码的表单默认收着，不占地方
   const [pwOpen, setPwOpen] = useState(false);
+  const [confirmClearHistory, setConfirmClearHistory] = useState(false);
   const [pwCurrent, setPwCurrent] = useState('');
   const [pwNext, setPwNext] = useState('');
 
@@ -503,6 +505,30 @@ export function Settings({ theme, onTheme }: Props) {
             }}
           />
         </div>
+
+        {readSearches().length > 0 && (
+          <p className="panel-note">
+            搜索历史里有 {readSearches().length} 条，
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                if (!confirmClearHistory) {
+                  setConfirmClearHistory(true);
+                  window.setTimeout(() => setConfirmClearHistory(false), 3000);
+                  return;
+                }
+                setConfirmClearHistory(false);
+                clearSearches();
+                // 通知 App 把内存里的那份也清掉，不用刷新才生效
+                window.dispatchEvent(new CustomEvent('nicenotes:clear-searches'));
+                toast('搜索历史清掉了');
+              }}
+            >
+              {confirmClearHistory ? '再点一次确认' : '清除'}
+            </button>
+          </p>
+        )}
 
         <p className="panel-desc panel-desc-gap">
           已有的笔记文件可以直接搬进来。文件里如果有 <code className="icode">## </code> 分节，

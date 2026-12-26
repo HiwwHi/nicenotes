@@ -158,6 +158,17 @@ export default function App() {
     setSearchTerm('');
   }, []);
 
+  // 设置页清搜索历史时，内存里的这一份也得跟着清
+  useEffect(() => {
+    const onClear = () => {
+      setSearches([]);
+      setHistoryIndex(-1);
+      setHistoryOpen(false);
+    };
+    window.addEventListener('nicenotes:clear-searches', onClear);
+    return () => window.removeEventListener('nicenotes:clear-searches', onClear);
+  }, []);
+
   const focusSearch = useCallback(() => {
     setView('stream');
     requestAnimationFrame(() => searchRef.current?.focus());
