@@ -316,3 +316,25 @@ test('# 模式的拼音匹配不会把正文命中的放进来', () => {
   assert.equal(result.hits.length, 1);
   assert.equal(result.hits[0].note.id, 'cn');
 });
+
+test('# 模式的高亮词里不带井号', () => {
+  const result = searchNotes(library, '#probe', NOW);
+  assert.ok(result.marks.length > 0);
+  assert.ok(result.marks.every((mark) => !mark.includes('#')));
+});
+
+test('# 模式没有命中时也标 titleOnly', () => {
+  const result = searchNotes(library, '#zzzzqqq', NOW);
+  assert.equal(result.hits.length, 0);
+  assert.equal(result.titleOnly, true);
+});
+
+test('# 后面多个词时只要标题沾上任一词就留', () => {
+  const a = note('a', 'probe 的时序\n正文里没有以太网。', 1);
+  const b = note('b', '以太网自协商\n正文里没有 probe。', 2);
+  const c = note('c', '别的\n正文里同时有 probe 和以太网。', 3);
+  const result = searchNotes([a, b, c], '#probe 以太网', NOW);
+  const ids = result.hits.map((hit) => hit.note.id);
+  assert.ok(ids.includes('a') && ids.includes('b'));
+  assert.ok(!ids.includes('c'), '正文里同时有两个词，不该进 # 模式');
+});
